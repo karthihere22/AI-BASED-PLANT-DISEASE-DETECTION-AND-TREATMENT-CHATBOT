@@ -1,0 +1,83 @@
+LEAFAI HISTORY DEBUGGING GUIDE
+================================
+
+STEP 1: Check localStorage directly
+------------------------------------
+Open Developer Tools (F12) → Console tab, paste:
+
+  localStorage.getItem('leafai_history')
+
+Expected: Should show a JSON array with your scans
+If empty: The save in doAnalyze() is not working
+If error: localStorage might be disabled
+
+
+STEP 2: Check IndexedDB
+-----------------------
+Open Developer Tools → Application tab → IndexedDB → leafai_pro → history
+
+Expected: Should show your scan records
+If empty: IndexedDB save failed or LeafDB not available
+
+
+STEP 3: Check Console Logs
+----------------------------
+After doing a scan, check console for these messages:
+
+When saving:
+  [doAnalyze] ✓ API returned: {...}
+  [doAnalyze] Creating metadata record: {...}
+  [doAnalyze] Current localStorage has: X items
+  [doAnalyze] ✓ Saved to localStorage. New content size: X bytes
+  
+When loading history:
+  [loadHistory] Starting...
+  [loadHistory] Got from localStorage: X scans
+  [loadHistory] Total loaded: X scans with merged images
+  
+
+STEP 4: If localStorage IS populated but history page is empty
+-------------------------------------------------------------
+- Clear browser cache (Ctrl+Shift+Delete)
+- Hard refresh the history page (Ctrl+Shift+R)
+- Check if the grid element exists: 
+  document.getElementById('hist-grid')
+  
+  
+STEP 5: Quick test - manually add data
+--------------------------------------
+Paste in console to test if the page can display data:
+
+  localStorage.setItem('leafai_history', JSON.stringify([{
+    id: Date.now(),
+    date: new Date().toLocaleString(),
+    disease_name: 'TEST Disease',
+    plant_type: 'Berry Bush',
+    risk_level: 'High',
+    confidence: 88,
+    icon: '🍓'
+  }]));
+  window.loadHistory();
+
+If this shows a card → The display code works
+If nothing shows → There's a bug in loadHistory()
+
+
+WHAT DATA LOOKS LIKE
+====================
+Each scan should be saved with this structure:
+{
+  id: 1712345678900,
+  date: "4/7/2026, 3:45:30 PM",
+  lang: "en",
+  disease_name: "Early Blight",
+  plant_type: "Tomato",
+  risk_level: "High",
+  confidence: 92,
+  icon: "🍅",
+  description: "Early blight is a fungal disease...",
+  symptoms: ["Brown spots on leaves", "..."],
+  treatments: ["Apply fungicide", "..."],
+  chat_summary: "...",
+  weather_note: "..."
+}

@@ -1,0 +1,3 @@
+ticket_id,timestamp,name,phone,email,location,issue_type,priority,subject,message,plant,source,rating,status
+LEAF-20260407-589904,2026-04-07T00:08:14.085103,Test User,,test@example.com,,App Bug / Error,Medium,Test submission,This is a test message for the contact form,,,,Open
+LEAF-20260407-64F1A4,2026-04-07T00:17:53.450714,Karthi,6382938252,karthikeyansenthil2205@gmail.com,chennai,Feature Request,Medium,potato leaves blight,xsCxsdsdsdxdasfesrf,potato,Google Search,,Open

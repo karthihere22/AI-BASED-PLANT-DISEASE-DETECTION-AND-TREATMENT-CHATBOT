@@ -1,0 +1,283 @@
+<!-- HISTORY PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LeafAI Pro — History</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"/>
+<style>
+.hist-page{max-width:1100px;margin:0 auto;padding:40px 24px 80px;}
+.hist-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:14px;}
+.page-title{font-family:var(--display);font-size:2.2rem;font-weight:700;letter-spacing:-1px;}
+.page-sub{color:var(--text2);font-size:.9rem;margin-top:6px;}
+.hist-actions{display:flex;gap:10px;}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+.hist-card{border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .28s;background:var(--frost);backdrop-filter:blur(20px);border:1px solid var(--fb);}
+.hist-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.3),0 0 30px rgba(0,255,135,.06);border-color:rgba(0,255,135,.2);}
+.hist-img{width:100%;height:170px;object-fit:cover;display:block;background:var(--bg2);}
+.hist-img-placeholder{width:100%;height:170px;background:linear-gradient(135deg,var(--bg2),var(--bg3));display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.hist-body{padding:18px;}
+.hist-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.hist-name{font-family:var(--display);font-size:1rem;font-weight:700;line-height:1.2;}
+.hist-risk{padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.hr-low{background:var(--low-bg);color:var(--low);}
+.hr-medium{background:var(--med-bg);color:var(--med);}
+.hr-high{background:var(--high-bg);color:var(--high);}
+.hist-plant{font-size:.75rem;color:var(--text2);margin-bottom:8px;}
+.hist-meta{display:flex;align-items:center;justify-content:space-between;font-size:.68rem;color:var(--text3);}
+.hist-conf{font-family:var(--mono);color:var(--g2);}
+.hist-del{background:none;border:none;color:var(--text4);cursor:pointer;font-size:.85rem;padding:3px 8px;border-radius:5px;transition:all .2s;z-index:10;position:relative;}
+.hist-del:hover{color:var(--high);background:rgba(255,68,68,.1);}
+.empty-hist{text-align:center;padding:80px 20px;color:var(--text2);}
+.empty-hist-ico{font-size:3.5rem;margin-bottom:16px;}
+.empty-hist-t{font-family:var(--display);font-size:1.3rem;margin-bottom:8px;}
+.stat-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-item{padding:16px;border-radius:var(--r2);background:var(--frost2);border:1px solid var(--fb2);text-align:center;}
+.stat-n{font-family:var(--display);font-size:1.8rem;font-weight:700;color:var(--g1);}
+.stat-l{font-size:.68rem;color:var(--text3);margin-top:4px;}
+@media(max-width:600px){.stat-bar{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-orb"></div><div class="bg-orb"></div></div>
+<div class="bg-grid"></div>
+
+{% set active = 'history' %}
+{% include '_nav.html' %}
+
+<div class="page">
+  <div class="hist-page">
+    <div class="hist-header anim-up">
+      <div>
+        <div class="page-title">📋 Scan History</div>
+        <div class="page-sub">All your previous plant disease scans</div>
+      </div>
+      <div class="hist-actions">
+        <button class="btn btn-glass" onclick="exportHistory()">📤 Export</button>
+        <button class="btn btn-glass" style="border-color:rgba(255,68,68,.2);color:var(--high);" onclick="clearHistory()">🗑 Clear All</button>
+      </div>
+    </div>
+    <div class="stat-bar anim-up d2" id="stat-bar"></div>
+    <div class="hist-grid anim-up d3" id="hist-grid"></div>
+  </div>
+</div>
+
+<div id="toast"><div class="toast-inner" id="toast-inner"></div></div>
+
+<script>
+/* ══════════════════════════════════════
+   HISTORY PAGE — COMPLETE CLEAN VERSION
+   Reads from ALL storage keys
+   ══════════════════════════════════════ */
+
+function getHistory() {
+  /* Try multiple localStorage keys that may have been used */
+  const keys = ['leafai_history', 'leafai-history', 'scan_history'];
+  let all = [];
+  const seen = new Set();
+
+  keys.forEach(key => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const items = JSON.parse(raw);
+      if (!Array.isArray(items)) return;
+      items.forEach(h => {
+        const uid = h.id || h.disease_name + (h.date || '');
+        if (!seen.has(uid)) {
+          seen.add(uid);
+          all.push(h);
+        }
+      });
+    } catch(e) {}
+  });
+
+  /* Sort newest first */
+  all.sort((a, b) => {
+    const ta = a.id || new Date(a.date||0).getTime() || 0;
+    const tb = b.id || new Date(b.date||0).getTime() || 0;
+    return tb - ta;
+  });
+
+  return all;
+}
+
+function saveHistory(hist) {
+  localStorage.setItem('leafai_history', JSON.stringify(hist));
+}
+
+function viewItem(h) {
+  if (!h || !h.disease_name) {
+    toast('No result data found', 'err');
+    return;
+  }
+  const result = {
+    disease_name: h.disease_name || '—',
+    plant_type:   h.plant_type   || null,
+    risk_level:   h.risk_level   || 'Low',
+    confidence:   h.confidence   || 0,
+    icon:         h.icon         || '🌿',
+    description:  h.description  || '',
+    chat_summary: h.chat_summary || h.description || '',
+    symptoms:     Array.isArray(h.symptoms)   ? h.symptoms   : [],
+    treatments:   Array.isArray(h.treatments) ? h.treatments : [],
+    image:        h.image || null,
+    date:         h.date  || '',
+    weather:      h.weather || {}
+  };
+  try {
+    sessionStorage.setItem('leafai_result', JSON.stringify(result));
+    window.location.href = '/result';
+  } catch(e) {
+    // If sessionStorage full (image too big), try without image
+    result.image = null;
+    sessionStorage.setItem('leafai_result', JSON.stringify(result));
+    window.location.href = '/result';
+  }
+}
+
+function deleteItem(itemId, e) {
+  e.stopPropagation();
+  e.preventDefault();
+  let hist = getHistory();
+  hist = hist.filter(h => String(h.id || h.disease_name+(h.date||'')) !== String(itemId));
+  saveHistory(hist);
+  renderHistory(hist);
+  toast('Deleted ✓', 'ok');
+}
+
+function clearHistory() {
+  if (!confirm('Clear all scan history? This cannot be undone.')) return;
+  ['leafai_history','leafai-history','scan_history'].forEach(k => localStorage.removeItem(k));
+  renderHistory([]);
+  toast('History cleared ✓');
+}
+
+function exportHistory() {
+  const hist = getHistory();
+  if (!hist.length) { toast('No history to export', 'err'); return; }
+  const data = hist.map(h => ({
+    date: h.date, disease: h.disease_name, plant: h.plant_type,
+    risk: h.risk_level, confidence: h.confidence, description: h.description
+  }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'leafai_history_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  toast('Exported ' + hist.length + ' scans ✅', 'ok');
+}
+
+function renderHistory(hist) {
+  /* ── Stats ── */
+  const total    = hist.length;
+  const high     = hist.filter(h => (h.risk_level||'').toLowerCase() === 'high').length;
+  const avgConf  = total ? Math.round(hist.reduce((a,h) => a + (Number(h.confidence)||0), 0) / total) : 0;
+  const diseases = [...new Set(hist.map(h => h.disease_name).filter(Boolean))].length;
+
+  document.getElementById('stat-bar').innerHTML = `
+    <div class="stat-item"><div class="stat-n">${total}</div><div class="stat-l">Total Scans</div></div>
+    <div class="stat-item"><div class="stat-n">${diseases}</div><div class="stat-l">Diseases Found</div></div>
+    <div class="stat-item"><div class="stat-n" style="color:var(--high)">${high}</div><div class="stat-l">High Risk</div></div>
+    <div class="stat-item"><div class="stat-n">${avgConf}%</div><div class="stat-l">Avg Confidence</div></div>`;
+
+  /* ── Cards ── */
+  const grid = document.getElementById('hist-grid');
+  grid.innerHTML = '';
+
+  if (!hist.length) {
+    grid.innerHTML = `
+      <div class="empty-hist" style="grid-column:1/-1;">
+        <div class="empty-hist-ico">🌿</div>
+        <div class="empty-hist-t">No Scans Yet</div>
+        <p>Scan a plant to start building your history.</p><br/>
+        <a href="/scan" class="btn btn-primary" style="margin-top:10px;">🔬 Start Scanning</a>
+      </div>`;
+    return;
+  }
+
+  hist.forEach(h => {
+    const itemId   = h.id || (h.disease_name + (h.date||''));
+    const risk     = (h.risk_level || 'low').toLowerCase();
+    const riskLbl  = (h.risk_level || '—').toUpperCase();
+    const conf     = h.confidence || 0;
+    const plant    = h.plant_type ? '🌿 ' + h.plant_type : 'Plant unidentified';
+    const dateStr  = h.date || (h.id ? new Date(h.id).toLocaleString() : '—');
+
+    const card = document.createElement('div');
+    card.className = 'hist-card';
+    card.title     = 'Click to view full result';
+    card.style.cursor = 'pointer';
+
+    /* Image with fallback */
+    let imgHTML = '';
+    if (h.image && h.image.length > 100) {
+      imgHTML = `
+        <img class="hist-img" src="${h.image}" alt="${h.disease_name||'Plant'}" loading="lazy"
+          onerror="this.style.display='none';document.getElementById('ph_${itemId.toString().replace(/[^a-z0-9]/gi,'_')}').style.display='flex'"/>
+        <div id="ph_${itemId.toString().replace(/[^a-z0-9]/gi,'_')}" class="hist-img-placeholder" style="display:none;">${h.icon||'🌿'}</div>`;
+    } else {
+      imgHTML = `<div class="hist-img-placeholder">${h.icon||'🌿'}</div>`;
+    }
+
+    card.innerHTML = `
+      ${imgHTML}
+      <div class="hist-body">
+        <div class="hist-top">
+          <div class="hist-name">${h.disease_name||'Unknown'}</div>
+          <div class="hist-risk hr-${risk}">${riskLbl}</div>
+        </div>
+        <div class="hist-plant">${plant}</div>
+        <div class="hist-meta">
+          <span>${dateStr}</span>
+          <span class="hist-conf">${conf}% conf</span>
+          <button class="hist-del" title="Delete" onclick="deleteItem(${JSON.stringify(String(itemId))}, event)">✕</button>
+        </div>
+      </div>`;
+
+    /* Click → open result — multiple methods for reliability */
+    card.addEventListener('click', e => {
+      if (e.target.closest('.hist-del')) return;
+      viewItem(h);
+    });
+    card.setAttribute('onclick', ''); // force clickable
+    card.tabIndex = 0; // keyboard accessible
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter') viewItem(h);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function loadHistory() {
+  const hist = getHistory();
+  renderHistory(hist);
+}
+
+/* Toast */
+let toastT;
+function toast(msg, type='') {
+  const t  = document.getElementById('toast');
+  const ti = document.getElementById('toast-inner');
+  if (!t || !ti) return;
+  ti.className = 'toast-inner' + (type ? ' ' + type : '');
+  ti.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* Run */
+loadHistory();
+
+/* Animations */
+const obs = new IntersectionObserver(e => {
+  e.forEach(el => { if (el.isIntersecting) el.target.style.animationPlayState = 'running'; });
+}, {threshold: .1});
+document.querySelectorAll('.anim-up').forEach(el => {
+  el.style.animationPlayState = 'paused'; obs.observe(el);
+});
+</script>
+</body>
+</html>

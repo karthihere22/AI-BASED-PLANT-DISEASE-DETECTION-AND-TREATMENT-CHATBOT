@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LeafAI Pro — Scan</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"/>
+<style>
+.scan-page{max-width:960px;margin:0 auto;padding:32px 20px 80px;}
+.scan-tabs{display:flex;gap:6px;background:rgba(0,0,0,.3);border:1px solid var(--frost-border2);border-radius:14px;padding:5px;margin-bottom:28px;}
+.scan-tab{flex:1;padding:10px;border-radius:10px;border:none;background:transparent;color:var(--text2);font-family:var(--body);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .22s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.scan-tab.active{background:var(--frost);color:var(--g1);border:1px solid rgba(0,255,135,.2);box-shadow:0 2px 12px rgba(0,0,0,.3);}
+
+/* Upload tab */
+.upload-card{padding:32px;margin-bottom:20px;}
+.lang-row{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;}
+.lang-lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;}
+.lang-sel{background:rgba(0,0,0,.72);border:1px solid rgba(240,255,245,.18);color:#f0fff5;font-family:var(--body);font-size:.82rem;padding:8px 14px;border-radius:11px;cursor:pointer;outline:none;transition:all .2s;min-width:170px;box-shadow:0 0 0 1px rgba(255,255,255,.03);}
+.lang-sel:focus{border-color:rgba(0,255,135,.55);background:rgba(0,0,0,.85);}
+.lang-sel option{background:rgba(3,13,6,.96);color:#f0fff5;}
+.drop-zone{border:2px dashed rgba(0,255,135,.2);border-radius:var(--r);padding:46px 20px;text-align:center;cursor:pointer;background:var(--frost3);transition:all .3s;position:relative;overflow:hidden;}
+.drop-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,255,135,.05),transparent 70%);opacity:0;transition:opacity .3s;}
+.drop-zone:hover::before,.drop-zone.drag-over::before{opacity:1;}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--g1);transform:translateY(-2px);box-shadow:0 0 40px rgba(0,255,135,.08);}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2;width:100%;height:100%;}
+.dz-icon{font-size:2.8rem;margin-bottom:12px;display:block;}
+.dz-title{font-family:var(--display);font-size:1.15rem;font-weight:600;margin-bottom:5px;}
+.dz-sub{font-size:.78rem;color:var(--text3);line-height:1.6;}
+#prev-section{display:none;margin-top:20px;}
+.prev-wrap{border-radius:var(--r2);overflow:hidden;border:1px solid var(--frost-border);position:relative;background:var(--bg2);}
+#prev-img{width:100%;max-height:280px;object-fit:contain;display:block;}
+.prev-info{padding:10px 14px;background:var(--frost2);display:flex;align-items:center;justify-content:space-between;font-size:.72rem;}
+.analyze-btn{width:100%;padding:15px;font-size:.98rem;border-radius:var(--r2);background:linear-gradient(135deg,var(--g1),var(--g3));color:#020e06;font-family:var(--display);font-weight:700;border:none;cursor:pointer;transition:all .25s;box-shadow:0 6px 24px rgba(0,255,135,.35);margin-top:14px;}
+.analyze-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-2px);}
+.analyze-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* Live viewfinder tab */
+.vf-wrap{position:relative;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid var(--frost-border);aspect-ratio:16/9;}
+#vf-video{width:100%;height:100%;object-fit:cover;display:block;}
+#vf-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.vf-controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.vf-btn{flex:1;padding:11px;border-radius:var(--r2);border:1px solid var(--frost-border);background:var(--frost2);color:var(--text);font-family:var(--body);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .22s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.vf-btn:hover{border-color:rgba(0,255,135,.3);color:var(--g1);}
+.vf-btn.start{background:linear-gradient(135deg,var(--g1),var(--g3));color:#020e06;border-color:transparent;box-shadow:0 4px 16px rgba(0,255,135,.3);}
+
+/* Health meter */
+.health-meter{padding:18px 20px;border-radius:var(--r2);background:var(--frost2);border:1px solid var(--frost-border2);margin-top:14px;}
+.hm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.hm-label{font-size:.8rem;color:var(--text2);}
+.hm-val{font-family:var(--mono);font-size:1.3rem;font-weight:500;color:var(--g1);}
+.hm-track{height:8px;background:var(--frost3);border-radius:4px;overflow:hidden;border:1px solid var(--frost-border2);}
+.hm-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.16,1,.3,1),background .5s;width:75%;background:var(--g1);}
+.hm-status{font-size:.72rem;color:var(--text3);margin-top:6px;font-family:var(--mono);}
+
+/* Weather card */
+.weather-card{padding:18px 20px;border-radius:var(--r2);background:var(--frost2);border:1px solid var(--frost-border2);margin-bottom:20px;}
+.wc-title{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:12px;}
+.wc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.wc-item{text-align:center;padding:10px 6px;border-radius:10px;background:var(--frost3);border:1px solid var(--frost-border2);}
+.wc-val{font-family:var(--mono);font-size:1.1rem;color:var(--g1);font-weight:500;}
+.wc-lbl{font-size:.65rem;color:var(--text3);margin-top:3px;}
+.wc-risk{padding:8px 12px;border-radius:8px;font-size:.75rem;margin-top:10px;display:flex;align-items:center;gap:8px;}
+.wc-risk.high{background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.2);color:#ff6666;}
+.wc-risk.med {background:rgba(255,214,0,.1);border:1px solid rgba(255,214,0,.2);color:#ffd600;}
+.wc-risk.low {background:rgba(0,255,135,.1);border:1px solid rgba(0,255,135,.2);color:var(--g1);}
+.wc-offline{font-size:.75rem;color:var(--text3);font-style:italic;}
+
+/* Tips grid */
+.tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;}
+.tip-item{display:flex;align-items:flex-start;gap:9px;padding:11px;border-radius:10px;background:var(--frost3);border:1px solid var(--frost-border2);font-size:.77rem;color:var(--text2);line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+<div class="bg-grid"></div>
+
+{% set active = 'scan' %}
+{% include '_nav.html' %}
+
+<div class="page">
+  
+<div class="scan-page">
+
+  <div style="text-align:center;margin-bottom:28px;" class="anim-up">
+    <div style="font-family:var(--mono);font-size:.62rem;letter-spacing:3px;color:var(--g2);margin-bottom:8px;">🔬 DISEASE SCANNER</div>
+    <h1 style="font-family:var(--display);font-size:2.2rem;font-weight:700;letter-spacing:-1px;">Scan Your Plant</h1>
+  </div>
+
+  <!-- Mode Tabs -->
+  <div class="scan-tabs anim-up d2">
+    <button class="scan-tab active" id="tab-upload" onclick="switchScanTab('upload')">📁 Upload Image</button>
+    <button class="scan-tab" id="tab-live" onclick="switchScanTab('live')">📹 Live Camera</button>
+  </div>
+
+  <!-- Weather -->
+  <div class="weather-card anim-up d2" id="weather-card">
+    <div class="wc-title">🌤️ Local Weather · Disease Risk Factor</div>
+    <div id="wc-content"><div class="wc-offline">📡 Fetching weather data…</div></div>
+  </div>
+
+  <!-- UPLOAD TAB -->
+  <div id="panel-upload" class="anim-up d3">
+    <div class="glass upload-card">
+      <div class="lang-row">
+        <span class="lang-lbl">Language</span>
+        <select class="lang-sel" id="lang-sel">
+          <option value="en">🇬🇧 English</option>
+          <option value="ta">🇮🇳 Tamil</option>
+          <option value="hi">🇮🇳 Hindi</option>
+          <option value="te">🇮🇳 Telugu</option>
+          <option value="kn">🇮🇳 Kannada</option>
+          <option value="ml">🇮🇳 Malayalam</option>
+          <option value="mr">🇮🇳 Marathi</option>
+          <option value="zh">🇨🇳 Chinese</option>
+          <option value="es">🇪🇸 Spanish</option>
+          <option value="fr">🇫🇷 French</option>
+          <option value="ar">🇸🇦 Arabic</option>
+        </select>
+      </div>
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="file-inp" accept="image/jpeg,image/png,image/webp" capture="environment"/>
+        <span class="dz-icon">📸</span>
+        <div class="dz-title">Drop plant image here</div>
+        <div class="dz-sub">JPG · PNG · WEBP · Max 10 MB<br/>Click · Drag & Drop · Ctrl+V to paste</div>
+      </div>
+      <div id="prev-section">
+        <div class="prev-wrap">
+          <img id="prev-img" src="" alt="Preview"/>
+          <div class="prev-info"><span id="prev-name">image.jpg</span><span style="color:var(--g2);">✓ Ready</span></div>
+        </div>
+        <button class="analyze-btn" id="analyze-btn" onclick="doAnalyze()">🔬 Analyze Disease Now</button>
+        <div style="text-align:center;margin-top:8px;">
+          <button onclick="clearImg()" style="background:none;border:none;color:var(--text3);font-size:.78rem;cursor:pointer;font-family:var(--body);">✕ Remove</button>
+        </div>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-item">💡 Use bright natural light</div>
+        <div class="tip-item">🎯 Focus on affected area</div>
+        <div class="tip-item">📐 Include healthy + sick parts</div>
+        <div class="tip-item">📱 Works with mobile camera</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CAMERA TAB -->
+  <div id="panel-live" style="display:none;" class="anim-up d3">
+    <div class="glass" style="padding:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div style="font-family:var(--display);font-size:1rem;font-weight:700;">Live Viewfinder</div>
+          <div style="font-size:.75rem;color:var(--text2);">Point at plant — AI analyzes in real-time</div>
+        </div>
+        <div id="vf-live-badge" style="padding:4px 12px;border-radius:10px;background:rgba(255,68,68,.15);border:1px solid rgba(255,68,68,.3);font-size:.68rem;color:#ff4444;font-family:var(--mono);display:none;">● LIVE</div>
+      </div>
+
+      <div class="vf-wrap">
+        <video id="vf-video" autoplay playsinline muted></video>
+        <canvas id="vf-canvas"></canvas>
+        <div id="vf-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text3);gap:10px;">
+          <div style="font-size:3rem;">📹</div>
+          <div style="font-size:.85rem;">Click "Start Camera" to begin live scanning</div>
+        </div>
+      </div>
+
+      <!-- Health Meter -->
+      <div class="health-meter" id="health-meter">
+        <div class="hm-top">
+          <span class="hm-label">Plant Health Score</span>
+          <span class="hm-val" id="hm-val">—</span>
+        </div>
+        <div class="hm-track"><div class="hm-fill" id="hm-fill" style="width:0%;"></div></div>
+        <div class="hm-status" id="hm-status">Start camera to analyze</div>
+      </div>
+
+      <div class="vf-controls">
+        <button class="vf-btn start" id="vf-start-btn" onclick="startViewfinder()">▶ Start Camera</button>
+        <button class="vf-btn" id="vf-snap-btn" onclick="snapAndAnalyze()" disabled>📸 Capture & Analyze</button>
+        <button class="vf-btn" id="vf-stop-btn" onclick="stopViewfinder()" disabled>⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div id="loading">
+  <div class="loader-ring-wrap"><div class="loader-ring"></div><div class="loader-core">🔬</div></div>
+  <div class="loader-text">Analyzing plant…</div>
+  <div class="loader-sub" id="loader-sub">Running AI + weather context</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+<div id="toast"><div class="toast-inner" id="toast-inner"></div></div>
+<script src="{{ url_for('static',filename='js/viewfinder.js') }}"></script>
+<script>
+function toggleNav(){ document.getElementById('nav-links').classList.toggle('open'); }
+
+// Health check
+fetch('/api/health').then(r=>r.json()).then(d=>{
+  document.getElementById('api-txt').textContent = d.api_key_set ? 'AI Ready' : 'Key Missing';
+}).catch(()=>{ document.getElementById('api-txt').textContent = 'Offline'; });
+
+// Tab switching
+function switchScanTab(tab){
+  ['upload','live'].forEach(t=>{
+    document.getElementById('panel-'+t).style.display = t===tab?'block':'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='live' && !vfStarted) toast('Click "Start Camera" to begin 📹','ok');
+}
+
+// ── WEATHER ──
+async function loadWeather(){
+  const wc = document.getElementById('wc-content');
+  try{
+    const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}));
+    const {latitude:lat, longitude:lng} = pos.coords;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&timezone=auto`);
+    const d = await r.json();
+    const c = d.current;
+    const temp = c.temperature_2m, hum = c.relative_humidity_2m, rain = c.precipitation;
+    const riskLevel = (hum>80||rain>5)?'high':(hum>60)?'med':'low';
+    const riskMsg   = riskLevel==='high'?'⚠️ High fungal disease risk — humidity is elevated. Check for mildew & blight!'
+                    : riskLevel==='med' ?'⚡ Moderate disease risk — watch for early symptoms.'
+                    : '✅ Low disease risk — good weather conditions for plants.';
+    // Save weather context for AI
+    sessionStorage.setItem('leafai_weather',JSON.stringify({temp,humidity:hum,rain,riskLevel}));
+    wc.innerHTML=`
+      <div class="wc-grid">
+        <div class="wc-item"><div class="wc-val">${temp}°C</div><div class="wc-lbl">Temperature</div></div>
+        <div class="wc-item"><div class="wc-val">${hum}%</div><div class="wc-lbl">Humidity</div></div>
+        <div class="wc-item"><div class="wc-val">${rain}mm</div><div class="wc-lbl">Rainfall</div></div>
+        <div class="wc-item"><div class="wc-val">${c.wind_speed_10m}km/h</div><div class="wc-lbl">Wind</div></div>
+      </div>
+      <div class="wc-risk ${riskLevel}">${riskMsg}</div>`;
+  } catch(e){
+    // Free weather API fallback (no location)
+    try{
+      const r2 = await fetch('https://api.open-meteo.com/v1/forecast?latitude=11.0168&longitude=76.9558&current=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia/Kolkata');
+      const d2 = await r2.json(); const c2 = d2.current;
+      wc.innerHTML=`<div class="wc-grid">
+        <div class="wc-item"><div class="wc-val">${c2.temperature_2m}°C</div><div class="wc-lbl">Temp (TN)</div></div>
+        <div class="wc-item"><div class="wc-val">${c2.relative_humidity_2m}%</div><div class="wc-lbl">Humidity</div></div>
+        <div class="wc-item"><div class="wc-val">${c2.precipitation}mm</div><div class="wc-lbl">Rain</div></div>
+        <div class="wc-item"><div class="wc-val">—</div><div class="wc-lbl">Local</div></div>
+      </div><div style="font-size:.7rem;color:var(--text3);margin-top:8px;">📍 Showing Tamil Nadu regional data · Allow location for local weather</div>`;
+      sessionStorage.setItem('leafai_weather',JSON.stringify({temp:c2.temperature_2m,humidity:c2.relative_humidity_2m,rain:c2.precipitation,riskLevel:'med'}));
+    } catch(e2){ wc.innerHTML='<div class="wc-offline">🌐 Weather unavailable — offline mode</div>'; }
+  }
+}
+loadWeather();
+
+// ── FILE UPLOAD ──
+let imgB64=null, imgMime='image/jpeg';
+document.getElementById('file-inp').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value='';});
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
+dz.addEventListener('dragleave',e=>{if(!dz.contains(e.relatedTarget))dz.classList.remove('drag-over');});
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f);});
+document.addEventListener('paste',e=>{const items=(e.clipboardData||e.originalEvent.clipboardData).items;for(const item of items){if(item.type.startsWith('image/')){loadFile(item.getAsFile());break;}}});
+
+function loadFile(file){
+  if(file.size>10*1024*1024){toast('Max 10MB','err');return;}
+  imgMime=file.type||'image/jpeg';
+  const r=new FileReader();
+  r.onload=ev=>{imgB64=ev.target.result.split(',')[1];document.getElementById('prev-img').src=ev.target.result;document.getElementById('prev-name').textContent=file.name+' · '+(file.size/1024).toFixed(0)+' KB';document.getElementById('prev-section').style.display='block';dz.style.display='none';toast('Ready! Click Analyze 🔬','ok');};
+  r.readAsDataURL(file);
+}
+function clearImg(){imgB64=null;document.getElementById('prev-section').style.display='none';dz.style.display='block';document.getElementById('file-inp').value='';}
+
+// ── ANALYZE ──
+
+// Create small thumbnail from dataUrl
+function makeThumbnail(dataUrl, size=200) {
+  return new Promise(resolve => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ratio = Math.min(size/img.width, size/img.height);
+        canvas.width  = Math.round(img.width  * ratio);
+        canvas.height = Math.round(img.height * ratio);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.6));
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    } catch(e) { resolve(null); }
+  });
+}
+
+async function doAnalyze(){
+  if(!imgB64){toast('Upload an image first','err');return;}
+  document.getElementById('analyze-btn').disabled=true;
+  document.getElementById('loading').classList.add('on');
+  const lang=document.getElementById('lang-sel').value;
+  const weather=JSON.parse(sessionStorage.getItem('leafai_weather')||'{}');
+  try{
+    const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:imgB64,mime_type:imgMime,language:lang,weather})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Failed');
+    // Save to history
+    // Create small thumbnail for localStorage (to avoid 5MB limit)
+    const thumb = await makeThumbnail('data:'+imgMime+';base64,'+imgB64, 200);
+    const histItem = {
+      id: Date.now(),
+      date: new Date().toLocaleString(),
+      image: thumb,
+      lang,
+      ...data
+    };
+    const hist = JSON.parse(localStorage.getItem('leafai_history')||'[]');
+    hist.unshift(histItem);
+    try {
+      localStorage.setItem('leafai_history', JSON.stringify(hist.slice(0,50)));
+    } catch(e) {
+      // If still too large, save without images
+      const histNoImg = hist.map(h => ({...h, image: null}));
+      localStorage.setItem('leafai_history', JSON.stringify(histNoImg.slice(0,50)));
+    }
+    // Full image in sessionStorage for result page
+    sessionStorage.setItem('leafai_result', JSON.stringify({
+      ...data, image:'data:'+imgMime+';base64,'+imgB64, weather
+    }));
+    window.location.href='/result';
+  }catch(err){
+    document.getElementById('loading').classList.remove('on');
+    document.getElementById('analyze-btn').disabled=false;
+    toast(err.message,'err');
+  }
+}
+
+// ── LIVE VIEWFINDER ──
+let vf=null, vfStarted=false;
+async function startViewfinder(){
+  if(vfStarted)return;
+  document.getElementById('vf-placeholder').style.display='none';
+  vf=new LeafViewfinder({
+    videoEl: document.getElementById('vf-video'),
+    canvasEl: document.getElementById('vf-canvas'),
+    meterEl: document.getElementById('health-meter'),
+    statusEl: document.getElementById('hm-status'),
+    onCapture: (dataUrl)=>{}
+  });
+  const ok=await vf.start();
+  if(ok){
+    vfStarted=true;
+    document.getElementById('vf-start-btn').disabled=true;
+    document.getElementById('vf-snap-btn').disabled=false;
+    document.getElementById('vf-stop-btn').disabled=false;
+    document.getElementById('vf-live-badge').style.display='block';
+    document.getElementById('hm-val').textContent='75%';
+    document.getElementById('hm-fill').style.width='75%';
+    document.getElementById('hm-status').textContent='Scanning for disease patterns…';
+    toast('Camera started! Point at plant 🌿','ok');
+  }else{
+    document.getElementById('vf-placeholder').style.display='flex';
+    toast('Camera permission denied','err');
+  }
+}
+
+function snapAndAnalyze(){
+  if(!vf){toast('Start camera first','err');return;}
+  const dataUrl=vf.captureSnapshot();
+  const b64=dataUrl.split(',')[1];
+  imgB64=b64; imgMime='image/jpeg';
+  document.getElementById('prev-img').src=dataUrl;
+  document.getElementById('prev-section').style.display='block';
+  switchScanTab('upload');
+  toast('Snapshot captured! Click Analyze 🔬','ok');
+}
+
+function stopViewfinder(){
+  if(vf){vf.stop();vf=null;}
+  vfStarted=false;
+  document.getElementById('vf-start-btn').disabled=false;
+  document.getElementById('vf-snap-btn').disabled=true;
+  document.getElementById('vf-stop-btn').disabled=true;
+  document.getElementById('vf-live-badge').style.display='none';
+  document.getElementById('vf-placeholder').style.display='flex';
+  document.getElementById('hm-val').textContent='—';
+  document.getElementById('hm-fill').style.width='0%';
+}
+
+let toastT;
+function toast(msg,type=''){const t=document.getElementById('toast'),ti=document.getElementById('toast-inner');ti.className='toast-inner'+(type?' '+type:'');ti.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3000);}
+const obs=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting)el.target.style.animationPlayState='running';});},{threshold:.1});
+document.querySelectorAll('.anim-up').forEach(el=>{el.style.animationPlayState='paused';obs.observe(el);});
+</script>
+
+<!-- Performance & UI Pro Scripts -->
+<script src="{{ url_for('static',filename='js/performance.js') }}"></script>
+<script src="{{ url_for('static',filename='js/ui-pro.js') }}"></script>
+<script>
+/* ═══════════ PATCHED SCAN FUNCTIONS ═══════════ */
+
+/* Override loadFile with compression */
+async function loadFile(file) {
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) { toast('Max 15MB', 'err'); return; }
+
+  // Show compression progress
+  toast('🗜️ Compressing image…');
+
+  try {
+    const result = await ImageCompressor.compress(file);
+    imgB64  = result.b64;
+    imgMime = result.mime;
+
+    document.getElementById('prev-img').src   = result.dataUrl;
+    document.getElementById('prev-name').textContent =
+      file.name + ' · ' + result.compressedKB + 'KB (was ' + result.originalKB + 'KB, saved ' + result.ratio + '%)';
+    document.getElementById('prev-section').style.display = 'block';
+    document.getElementById('drop-zone').style.display    = 'none';
+
+    toast('✅ Compressed ' + result.ratio + '% · Ready to analyze', 'ok');
+
+    // Edge AI quick predict
+    const imgEl = document.getElementById('prev-img');
+    const edge  = await EdgeAI.predict(imgEl);
+    if (edge.label !== 'Analyzing…') {
+      toast('⚡ Edge AI: ' + edge.label + ' (' + edge.confidence + '%) in ' + edge.timeMs + 'ms', 'ok');
+    }
+
+    // Haptic
+    Haptic.light();
+
+  } catch (err) {
+    toast('Failed to process image: ' + err.message, 'err');
+  }
+}
+
+/* Override analyzeImage with haptic + edge AI */
+const _origAnalyze = typeof analyzeImage !== 'undefined' ? analyzeImage : null;
+async function analyzeImage() {
+  Haptic.scanPress();
+  if (_origAnalyze) return _origAnalyze();
+
+  if (!imgB64) { toast('Upload an image first', 'err'); return; }
+  document.getElementById('analyze-btn').disabled = true;
+  document.getElementById('loading').classList.add('on');
+
+  // Edge AI instant predict while uploading
+  const imgEl = document.getElementById('prev-img');
+  const edgePred = await EdgeAI.predict(imgEl);
+  if (edgePred.label !== 'Analyzing…') {
+    document.getElementById('lt').textContent  = '⚡ ' + edgePred.label;
+    document.getElementById('lsu').textContent = 'Edge AI detected in ' + edgePred.timeMs + 'ms · Getting full report…';
+  }
+
+  const lang    = document.getElementById('lang-sel')?.value || 'en';
+  const weather = JSON.parse(sessionStorage.getItem('leafai_weather') || '{}');
+
+  try {
+    const res  = await fetch('/api/analyze', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body:   JSON.stringify({ image: imgB64, mime_type: imgMime, language: lang, weather })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+
+    // Save to IndexedDB (not localStorage!)
+    const hist = {
+      id:         Date.now(),
+      date:       new Date().toLocaleString(),
+      image:      'data:' + imgMime + ';base64,' + imgB64,
+      lang,
+      edge_label: edgePred.label,
+      ...data
+    };
+    await LeafDB.saveHistory(hist);
+
+    sessionStorage.setItem('leafai_result', JSON.stringify({
+      ...data, image: 'data:' + imgMime + ';base64,' + imgB64, weather
+    }));
+
+    // Haptic based on risk
+    Haptic.resultReady(data.risk_level);
+
+    window.location.href = '/result';
+
+  } catch (err) {
+    document.getElementById('loading').classList.remove('on');
+    document.getElementById('analyze-btn').disabled = false;
+    toast(err.message, 'err');
+    Haptic.error();
+  }
+}
+
+/* Override startViewfinder with ARLaser */
+let arLaser = null;
+let vfActive = false;
+
+async function startViewfinder() {
+  if (vfActive) return;
+  document.getElementById('vf-placeholder').style.display = 'none';
+
+  const videoEl  = document.getElementById('vf-video');
+  const canvasEl = document.getElementById('vf-canvas');
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width:{ideal:1280}, height:{ideal:720} }
+    });
+    videoEl.srcObject = stream;
+    await videoEl.play();
+
+    // Start AR Laser
+    arLaser = new ARLaser(canvasEl, videoEl);
+    arLaser.start();
+    vfActive = true;
+
+    document.getElementById('vf-start-btn').disabled = false;
+    document.getElementById('vf-snap-btn').disabled  = false;
+    document.getElementById('vf-stop-btn').disabled  = false;
+    document.getElementById('vf-live-badge').style.display = 'block';
+
+    // Quick health updates every 3s
+    setInterval(async () => {
+      if (!vfActive || !videoEl.videoWidth) return;
+      const cap    = document.createElement('canvas');
+      cap.width    = 200; cap.height = 150;
+      cap.getContext('2d').drawImage(videoEl, 0, 0, 200, 150);
+      const edge   = await EdgeAI.predict(cap);
+      if (arLaser) arLaser.setHealth(edge.confidence, edge.label);
+      const hm     = document.getElementById('hm-fill');
+      const hv     = document.getElementById('hm-val');
+      const hs     = document.getElementById('hm-status');
+      if (hm) { hm.style.width = edge.confidence+'%'; hm.style.background = edge.confidence>70?'#00ff87':edge.confidence>40?'#ffd600':'#ff4444'; }
+      if (hv) hv.textContent = edge.confidence+'%';
+      if (hs) hs.textContent = edge.label;
+    }, 3000);
+
+    Haptic.success();
+    toast('AR Camera active 🎯', 'ok');
+
+  } catch (err) {
+    document.getElementById('vf-placeholder').style.display = 'flex';
+    toast('Camera error: ' + err.message, 'err');
+  }
+}
+
+function stopViewfinder() {
+  if (arLaser) { arLaser.stop(); arLaser = null; }
+  const vid = document.getElementById('vf-video');
+  if (vid && vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop());
+  vfActive = false;
+  document.getElementById('vf-start-btn').disabled = false;
+  document.getElementById('vf-snap-btn').disabled  = true;
+  document.getElementById('vf-stop-btn').disabled  = true;
+  document.getElementById('vf-live-badge').style.display = 'none';
+  document.getElementById('vf-placeholder').style.display = 'flex';
+}
+
+function snapAndAnalyze() {
+  if (!vfActive) { toast('Start camera first', 'err'); return; }
+  const vid  = document.getElementById('vf-video');
+  const cap  = document.createElement('canvas');
+  cap.width  = vid.videoWidth  || 640;
+  cap.height = vid.videoHeight || 480;
+  cap.getContext('2d').drawImage(vid, 0, 0);
+  const dataUrl = cap.toDataURL('image/jpeg', 0.9);
+  imgB64  = dataUrl.split(',')[1];
+  imgMime = 'image/jpeg';
+  document.getElementById('prev-img').src = dataUrl;
+  document.getElementById('prev-name').textContent = 'Camera snapshot';
+  document.getElementById('prev-section').style.display = 'block';
+  switchScanTab('upload');
+  Haptic.medium();
+  toast('📸 Snapshot captured! Click Analyze', 'ok');
+}
+</script>
+
+</body>
+</html>

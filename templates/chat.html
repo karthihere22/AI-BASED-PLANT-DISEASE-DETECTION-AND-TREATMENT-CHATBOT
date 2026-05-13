@@ -1,0 +1,228 @@
+<!-- CHAT PAGE -->
+<!DOCTYPE html>
+<html lang="en" data-page="chat">
+<head>
+<meta charset="UTF-8"/><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LeafAI Pro — Chat</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"/>
+<style>
+body{overflow:hidden;}
+.chat-layout{display:flex;flex-direction:column;height:calc(100vh - 68px);position:relative;z-index:1;}
+.chat-header{padding:16px 28px;border-bottom:1px solid var(--frost-border2);background:rgba(3,13,6,.6);backdrop-filter:blur(20px);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
+.ch-title{font-family:var(--display);font-size:1.1rem;font-weight:700;}
+.ch-sub{font-size:.72rem;color:var(--text2);}
+.ch-right{display:flex;align-items:center;gap:10px;}
+.lang-sel{background:rgba(0,0,0,.72);border:1px solid rgba(240,255,245,.18);color:#f0fff5;font-family:var(--body);font-size:.82rem;padding:8px 14px;border-radius:11px;cursor:pointer;outline:none;min-width:170px;box-shadow:0 0 0 1px rgba(255,255,255,.03);}
+.lang-sel:focus{border-color:rgba(0,255,135,.55);background:rgba(0,0,0,.85);}
+.lang-sel option{background:rgba(3,13,6,.96);color:#f0fff5;}
+.ch-clear{padding:6px 14px;border-radius:9px;border:1px solid var(--frost-border2);background:transparent;color:var(--text3);font-size:.75rem;cursor:pointer;font-family:var(--body);transition:all .2s;}
+.ch-clear:hover{background:var(--frost2);color:var(--text);}
+
+/* Messages */
+.msgs{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:rgba(0,255,135,.15) transparent;}
+.msgs::-webkit-scrollbar{width:3px;}
+.msgs::-webkit-scrollbar-thumb{background:rgba(0,255,135,.2);border-radius:2px;}
+.msg{display:flex;gap:12px;max-width:78%;animation:fadeUp .35s cubic-bezier(.16,1,.3,1);}
+.msg.bot{align-self:flex-start;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.av{width:36px;height:36px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px;}
+.msg.bot .av{background:var(--frost);border:1px solid var(--frost-border);}
+.msg.user .av{background:linear-gradient(135deg,var(--g2),var(--g1));font-size:12px;font-weight:800;color:#020e06;}
+.mb{display:flex;flex-direction:column;gap:4px;}
+.bub{padding:14px 17px;border-radius:17px;font-size:.875rem;line-height:1.72;word-break:break-word;}
+.msg.bot .bub{background:rgba(255,255,255,.07);backdrop-filter:blur(16px);border:1px solid var(--frost-border);color:var(--text);border-top-left-radius:4px;}
+.msg.user .bub{background:linear-gradient(135deg,var(--g3),var(--g1));color:#010e05;font-weight:500;border-top-right-radius:4px;}
+.mt{font-size:.62rem;color:var(--text4);display:flex;align-items:center;gap:5px;}
+.msg.user .mt{justify-content:flex-end;}
+.mtd{width:3px;height:3px;border-radius:50%;background:var(--frost-border2);}
+.speak-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.78rem;padding:2px 5px;border-radius:5px;transition:all .2s;}
+.speak-btn:hover{color:var(--g1);}
+.typing{display:flex;gap:5px;align-items:center;padding:4px 0;}
+.td{width:7px;height:7px;border-radius:50%;background:var(--g1);opacity:.4;animation:tb 1.4s ease infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,60%,100%{transform:scale(.8);opacity:.4}30%{transform:scale(1.1);opacity:1}}
+
+/* Empty */
+.empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:0;}
+.ec-ring{width:80px;height:80px;border-radius:50%;border:1px solid var(--frost-border);background:var(--frost2);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:18px;box-shadow:0 0 40px var(--glow2);animation:fl 4s ease infinite;}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ec-t{font-family:var(--display);font-size:1.15rem;font-weight:700;margin-bottom:8px;}
+.ec-s{font-size:.82rem;color:var(--text2);max-width:280px;line-height:1.7;margin-bottom:22px;}
+.hints{display:flex;flex-direction:column;gap:6px;max-width:320px;width:100%;}
+.hint-btn{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:var(--r2);background:var(--frost2);border:1px solid var(--frost-border2);font-size:.78rem;color:var(--text2);cursor:pointer;transition:all .2s;font-family:var(--body);width:100%;text-align:left;}
+.hint-btn:hover{border-color:rgba(0,255,135,.3);color:var(--g1);background:rgba(0,255,135,.06);}
+
+/* Input */
+.input-area{padding:14px 28px 18px;border-top:1px solid var(--frost-border2);background:rgba(3,13,6,.85);backdrop-filter:blur(24px);flex-shrink:0;}
+.input-box{display:flex;gap:10px;align-items:flex-end;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid var(--frost-border2);border-radius:18px;padding:12px 12px 12px 20px;transition:all .25s;}
+.input-box:focus-within{border-color:rgba(0,255,135,.35);box-shadow:0 0 0 3px rgba(0,255,135,.06);}
+#inp{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:var(--body);font-size:.9rem;resize:none;max-height:110px;line-height:1.6;scrollbar-width:none;min-height:22px;}
+#inp::placeholder{color:var(--text4);}
+.mic-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--frost-border2);background:var(--frost2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .22s;flex-shrink:0;}
+.mic-btn:hover{border-color:rgba(0,255,135,.3);color:var(--g1);}
+.mic-btn.recording{background:rgba(255,68,68,.15);border-color:var(--high);color:var(--high);animation:recpulse 1s ease infinite;}
+@keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.4)}50%{box-shadow:0 0 0 8px rgba(255,68,68,0)}}
+.send-btn{width:40px;height:40px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--g1),var(--g3));color:#010e05;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .22s;box-shadow:0 3px 14px rgba(0,255,135,.35);flex-shrink:0;}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 5px 22px rgba(0,255,135,.5);}
+.if-row{display:flex;justify-content:space-between;margin-top:8px;padding:0 4px;}
+.ih{font-size:.64rem;color:var(--text4);display:flex;align-items:center;gap:4px;}
+.kd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--frost2);border:1px solid var(--frost-border2);font-family:var(--mono);font-size:.57rem;color:var(--text3);}
+.cc{font-family:var(--mono);font-size:.63rem;color:var(--text4);}
+
+/* Voice status */
+.voice-bar{display:none;align-items:center;gap:8px;padding:7px 28px;background:rgba(255,68,68,.07);border-bottom:1px solid rgba(255,68,68,.15);font-size:.73rem;color:var(--high);flex-shrink:0;}
+.voice-bar.show{display:flex;}
+.vbars{display:flex;gap:3px;align-items:center;}
+.vb{width:3px;border-radius:2px;background:var(--high);animation:vba 1s ease infinite;}
+.vb:nth-child(1){height:8px;}.vb:nth-child(2){height:13px;animation-delay:.15s;}.vb:nth-child(3){height:9px;animation-delay:.3s;}.vb:nth-child(4){height:15px;animation-delay:.1s;}.vb:nth-child(5){height:8px;animation-delay:.25s;}
+@keyframes vba{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+
+@media(max-width:768px){.msgs{padding:14px;}.input-area{padding:10px 14px 14px;}.chat-header{padding:12px 16px;}}
+</style>
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-orb"></div><div class="bg-orb"></div></div>
+<div class="bg-grid"></div>
+
+{% set active = 'chat' %}
+{% include '_nav.html' %}
+
+<div class="page" style="padding-top:68px;display:flex;flex-direction:column;height:100vh;">
+<div class="chat-layout">
+  <div class="chat-header">
+    <div><div class="ch-title">🌿 Plant AI Assistant</div><div class="ch-sub">Ask anything about plant health</div></div>
+    <div class="ch-right">
+      <select class="lang-sel" id="lang-sel">
+        <option value="en">🇬🇧 English</option>
+        <option value="ta">🇮🇳 Tamil</option>
+        <option value="hi">🇮🇳 Hindi</option>
+        <option value="te">🇮🇳 Telugu</option>
+        <option value="kn">🇮🇳 Kannada</option>
+        <option value="ml">🇮🇳 Malayalam</option>
+        <option value="mr">🇮🇳 Marathi</option>
+        <option value="zh">🇨🇳 Chinese</option>
+        <option value="es">🇪🇸 Spanish</option>
+        <option value="fr">🇫🇷 French</option>
+        <option value="ar">🇸🇦 Arabic</option>
+      </select>
+      <button class="ch-clear" onclick="clearChat()">🗑 Clear</button>
+    </div>
+  </div>
+  <div class="voice-bar" id="voice-bar">
+    <div class="vbars"><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div></div>
+    <span>Listening… speak now</span>
+  </div>
+  <div class="msgs" id="msgs">
+    <div class="empty-chat" id="empty">
+      <div class="ec-ring">🌿</div>
+      <div class="ec-t">Plant AI Assistant</div>
+      <div class="ec-s">Ask me anything about plant diseases, treatments, prevention or crop care.</div>
+      <div class="hints">
+        <button class="hint-btn" onclick="qs('What diseases commonly affect tomato plants?')">🍅 Common tomato diseases?</button>
+        <button class="hint-btn" onclick="qs('How do I identify nutrient deficiency in plants?')">🌿 Nutrient deficiency signs?</button>
+        <button class="hint-btn" onclick="qs('What are safe organic fungicides for vegetables?')">🌱 Safe organic fungicides?</button>
+        <button class="hint-btn" onclick="qs('How to prevent powdery mildew in cucumbers?')">🥒 Prevent powdery mildew?</button>
+      </div>
+    </div>
+  </div>
+  <div class="input-area">
+    <div class="input-box">
+      <textarea id="inp" placeholder="Ask about plant diseases, treatments, prevention…" rows="1"></textarea>
+      <button class="mic-btn" id="mic-btn" onclick="toggleVoice()" title="Voice input">🎤</button>
+      <button class="send-btn" onclick="sendMsg()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="if-row">
+      <div class="ih"><span class="kd">Enter</span> send · <span class="kd">Shift+Enter</span> new line · 🎤 voice</div>
+      <div class="cc" id="cc">0/800</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast"><div class="toast-inner" id="toast-inner"></div></div>
+
+<script>
+function toggleNav(){ document.getElementById('nav-links').classList.toggle('open'); }
+const msgsEl=document.getElementById('msgs');
+const inpEl=document.getElementById('inp');
+let hist=[],busy=false,recognition=null,isRec=false;
+
+inpEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+inpEl.addEventListener('input',()=>{inpEl.style.height='auto';inpEl.style.height=Math.min(inpEl.scrollHeight,110)+'px';document.getElementById('cc').textContent=inpEl.value.length+'/800';});
+
+function qs(t){inpEl.value=t;inpEl.dispatchEvent(new Event('input'));sendMsg();}
+function hideEmpty(){const e=document.getElementById('empty');if(e)e.style.display='none';}
+
+async function sendMsg(){
+  const text=inpEl.value.trim();
+  if(!text||busy)return;
+  if(text.length>800){toast('Too long','err');return;}
+  busy=true;hideEmpty();
+  addMsg('user',esc(text));
+  inpEl.value='';inpEl.style.height='auto';document.getElementById('cc').textContent='0/800';
+  hist.push({role:'user',content:text});
+  if(hist.length>20)hist=hist.slice(hist.length-20);
+  const tid=addTyping();
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:hist,language:document.getElementById('lang-sel').value})});
+    const d=await res.json();
+    if(!res.ok)throw new Error(d.error||'Error');
+    removeEl(tid);
+    addMsg('bot',fmt(d.reply));
+    hist.push({role:'assistant',content:d.reply});
+  }catch(err){removeEl(tid);addMsg('bot',fmt('⚠️ '+err.message));if(hist.length&&hist[hist.length-1].role==='user')hist.pop();toast(err.message,'err');}
+  busy=false;
+}
+
+function addMsg(role,html){
+  const w=document.createElement('div');w.className='msg '+role;
+  const av=document.createElement('div');av.className='av';av.textContent=role==='bot'?'🌿':'K';
+  const mb=document.createElement('div');mb.className='mb';
+  const bub=document.createElement('div');bub.className='bub';bub.innerHTML=html;
+  const mt=document.createElement('div');mt.className='mt';
+  mt.innerHTML=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'<span class="mtd"></span>'+(role==='bot'?'LeafAI':'You');
+  if(role==='bot'){const sb=document.createElement('button');sb.className='speak-btn';sb.textContent='🔊';sb.title='Read aloud';sb.onclick=()=>{if(window.speechSynthesis){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(bub.innerText);window.speechSynthesis.speak(u);}};mt.appendChild(sb);}
+  mb.appendChild(bub);mb.appendChild(mt);w.appendChild(av);w.appendChild(mb);
+  msgsEl.appendChild(w);msgsEl.scrollTop=msgsEl.scrollHeight;return w;
+}
+
+function addTyping(){
+  const id='ty-'+Date.now();const w=document.createElement('div');w.className='msg bot';w.id=id;
+  const av=document.createElement('div');av.className='av';av.textContent='🌿';
+  const mb=document.createElement('div');mb.className='mb';
+  const bub=document.createElement('div');bub.className='bub';bub.innerHTML='<div class="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div>';
+  mb.appendChild(bub);w.appendChild(av);w.appendChild(mb);msgsEl.appendChild(w);msgsEl.scrollTop=msgsEl.scrollHeight;return id;
+}
+function removeEl(id){const e=document.getElementById(id);if(e)e.remove();}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(t){return esc(t).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');}
+
+// Voice
+function toggleVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Voice not supported','err');return;}
+  if(!recognition){
+    recognition=new SR();recognition.interimResults=true;recognition.continuous=false;
+    const lmap={en:'en-US',ta:'ta-IN',hi:'hi-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',mr:'mr-IN',zh:'zh-CN',es:'es-ES',fr:'fr-FR',ar:'ar-SA'};
+    recognition.onstart=()=>{isRec=true;document.getElementById('mic-btn').classList.add('recording');document.getElementById('voice-bar').classList.add('show');};
+    recognition.onresult=e=>{let f='',i='';for(let x=e.resultIndex;x<e.results.length;x++){const t=e.results[x][0].transcript;if(e.results[x].isFinal)f+=t;else i+=t;}inpEl.value=f||i;inpEl.dispatchEvent(new Event('input'));};
+    recognition.onend=()=>{isRec=false;document.getElementById('mic-btn').classList.remove('recording');document.getElementById('voice-bar').classList.remove('show');const t=inpEl.value.trim();if(t)sendMsg();};
+    recognition.onerror=e=>{isRec=false;document.getElementById('mic-btn').classList.remove('recording');document.getElementById('voice-bar').classList.remove('show');};
+  }
+  const lmap={en:'en-US',ta:'ta-IN',hi:'hi-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',mr:'mr-IN',zh:'zh-CN',es:'es-ES',fr:'fr-FR',ar:'ar-SA'};
+  recognition.lang=lmap[document.getElementById('lang-sel').value]||'en-US';
+  isRec?recognition.stop():recognition.start();
+}
+
+function clearChat(){hist=[];msgsEl.innerHTML='';const e=document.createElement('div');e.id='empty';e.className='empty-chat';e.innerHTML=`<div class="ec-ring">🌿</div><div class="ec-t">Plant AI Assistant</div><div class="ec-s">Ask me anything about plant health.</div><div class="hints"><button class="hint-btn" onclick="qs('What diseases commonly affect tomato plants?')">🍅 Common tomato diseases?</button><button class="hint-btn" onclick="qs('How do I identify nutrient deficiency?')">🌿 Nutrient deficiency?</button></div>`;msgsEl.appendChild(e);toast('Chat cleared','ok');}
+
+// Auto greet
+setTimeout(()=>{hideEmpty();addMsg('bot',fmt('👋 Welcome to **LeafAI Chat!**\n\nI\'m your plant pathologist AI. Ask me about:\n\n🔬 Disease identification\n💊 Treatment plans\n🛡️ Prevention tips\n🌱 Crop care advice\n\n🎤 Use the mic button for voice input! What would you like to know?'));},600);
+
+let toastT;
+function toast(msg,type=''){const t=document.getElementById('toast'),ti=document.getElementById('toast-inner');ti.className='toast-inner'+(type?' '+type:'');ti.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3000);}
+</script>
+</body>
+</html>

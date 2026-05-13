@@ -1,0 +1,22 @@
+============================================================
+Ticket  : LEAF-20260407-589904
+Date    : 2026-04-07T00:08:14.085103
+Name    : Test User
+Phone   : 
+Email   : test@example.com
+Subject : Test submission
+Message :
+This is a test message for the contact form
+============================================================
+
+============================================================
+Ticket  : LEAF-20260407-64F1A4
+Date    : 2026-04-07T00:17:53.450714
+Name    : Karthi
+Phone   : 6382938252
+Email   : karthikeyansenthil2205@gmail.com
+Subject : potato leaves blight
+Message :
+xsCxsdsdsdxdasfesrf
+============================================================
+

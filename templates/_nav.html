@@ -1,0 +1,42 @@
+<!-- This is the shared navbar - included in all pages via Jinja -->
+<nav class="navbar">
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-mark">🌿</div>
+    <span class="nav-logo-text">LeafAI</span>
+    <span class="nav-logo-ver">PRO</span>
+  </a>
+  <div class="nav-links" id="nav-links">
+    <a href="/"        class="nav-link {% if active=='home'    %}active{% endif %}">Home</a>
+    <a href="/scan"    class="nav-link {% if active=='scan'    %}active{% endif %}">Scan</a>
+    <a href="/chat"    class="nav-link {% if active=='chat'    %}active{% endif %}">Chat</a>
+    <a href="/history" class="nav-link {% if active=='history' %}active{% endif %}">History</a>
+    <a href="/about"   class="nav-link {% if active=='about'   %}active{% endif %}">About</a>
+    <a href="/contact" class="nav-link {% if active=='contact' %}active{% endif %}">Contact</a>
+  </div>
+  <div class="nav-right">
+    {% if session.username %}
+    <div class="nav-user">
+      <div class="nav-avatar">{{ session.username[0]|upper }}</div>
+      <span class="nav-uname">{{ session.full_name or session.username }}</span>
+    </div>
+    <a href="/auth/logout" class="nav-logout">Logout</a>
+    {% endif %}
+    <div class="hamburger" onclick="document.getElementById('nav-links').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-wrap">
+  {% for cat, msg in messages %}
+  <div class="flash-msg flash-{{ cat }}">
+    {{ '✅' if cat=='success' else '❌' }} {{ msg }}
+    <button onclick="this.parentElement.remove()" class="flash-close">×</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

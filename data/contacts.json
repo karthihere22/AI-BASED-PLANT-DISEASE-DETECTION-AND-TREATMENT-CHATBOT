@@ -1,0 +1,36 @@
+[
+  {
+    "ticket_id": "LEAF-20260407-64F1A4",
+    "timestamp": "2026-04-07T00:17:53.450714",
+    "name": "Karthi",
+    "phone": "6382938252",
+    "email": "karthikeyansenthil2205@gmail.com",
+    "location": "chennai",
+    "issue_type": "Feature Request",
+    "priority": "Medium",
+    "subject": "potato leaves blight",
+    "message": "xsCxsdsdsdxdasfesrf",
+    "plant": "potato",
+    "source": "Google Search",
+    "rating": null,
+    "status": "Open",
+    "submitted_by": "karthikeyan_22"
+  },
+  {
+    "ticket_id": "LEAF-20260407-589904",
+    "timestamp": "2026-04-07T00:08:14.085103",
+    "name": "Test User",
+    "phone": "",
+    "email": "test@example.com",
+    "location": "",
+    "issue_type": "App Bug / Error",
+    "priority": "Medium",
+    "subject": "Test submission",
+    "message": "This is a test message for the contact form",
+    "plant": "",
+    "source": "",
+    "rating": null,
+    "status": "Open",
+    "submitted_by": "anonymous"
+  }
+]

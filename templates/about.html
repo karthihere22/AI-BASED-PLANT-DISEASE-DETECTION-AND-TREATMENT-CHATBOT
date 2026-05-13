@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LeafAI Pro — About</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"/>
+<style>
+.about-page{max-width:900px;margin:0 auto;padding:40px 24px 80px;}
+.about-hero{text-align:center;padding:60px 0 50px;}
+.about-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:20px;background:rgba(0,255,135,.08);border:1px solid rgba(0,255,135,.2);font-size:.75rem;color:var(--g1);margin-bottom:22px;font-family:var(--mono);letter-spacing:1px;}
+.about-title{font-family:var(--display);font-size:3rem;font-weight:700;letter-spacing:-2px;margin-bottom:14px;}
+.about-title span{background:linear-gradient(135deg,var(--g1),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.about-sub{color:var(--text2);font-size:1rem;line-height:1.8;max-width:580px;margin:0 auto;}
+.mission-card{padding:40px;border-radius:28px;margin-bottom:24px;background:linear-gradient(135deg,rgba(0,255,135,.06),rgba(0,80,40,.15));border:1px solid rgba(0,255,135,.15);backdrop-filter:blur(20px);}
+.mission-title{font-family:var(--display);font-size:1.5rem;font-weight:700;margin-bottom:14px;}
+.mission-text{color:var(--text2);line-height:1.85;font-size:.95rem;}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
+.tech-card{padding:20px;border-radius:var(--r);background:var(--frost);backdrop-filter:blur(16px);border:1px solid var(--frost-border);text-align:center;transition:all .25s;}
+.tech-card:hover{transform:translateY(-3px);border-color:rgba(0,255,135,.2);}
+.tech-icon{font-size:1.8rem;margin-bottom:10px;}
+.tech-name{font-family:var(--display);font-size:.95rem;font-weight:700;margin-bottom:4px;}
+.tech-desc{font-size:.75rem;color:var(--text2);}
+.team-card{padding:36px;border-radius:var(--r);margin-bottom:24px;}
+.sec-t{font-family:var(--display);font-size:1.3rem;font-weight:700;margin-bottom:6px;}
+.sec-s{color:var(--text2);font-size:.85rem;margin-bottom:24px;}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.contact-item{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:var(--frost2);border:1px solid var(--frost-border2);transition:all .2s;text-decoration:none;color:var(--text2);}
+.contact-item:hover{border-color:rgba(0,255,135,.2);color:var(--g1);background:rgba(0,255,135,.06);}
+.ci-icon{font-size:1.3rem;}
+.ci-label{font-size:.75rem;color:var(--text3);}
+.ci-val{font-size:.82rem;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+<div class="bg-grid"></div>
+{% set active = 'about' %}
+{% include '_nav.html' %}
+<div class="page">
+  
+  <div class="about-page">
+    <div class="about-hero anim-up">
+      <div class="about-badge">🌿 ABOUT LEAFAI PRO</div>
+      <h1 class="about-title">Built for <span>Farmers</span></h1>
+      <p class="about-sub">LeafAI Pro is an AI-powered plant disease detection system designed to help farmers, gardeners and agricultural students identify plant diseases instantly.</p>
+    </div>
+    <div class="mission-card anim-up d2">
+      <div class="mission-title">🎯 Our Mission</div>
+      <p class="mission-text">We believe every farmer deserves access to expert plant disease diagnosis regardless of their location, language or budget. LeafAI Pro makes advanced AI accessible to everyone — completely free, in 12 languages, even in remote areas with just a smartphone camera.</p>
+    </div>
+    <div style="margin-bottom:24px;" class="anim-up d3">
+      <div class="sec-t" style="margin-bottom:20px;">⚙️ Technology Stack</div>
+      <div class="tech-grid">
+        <div class="tech-card"><div class="tech-icon">🐍</div><div class="tech-name">Python Flask</div><div class="tech-desc">Backend server & API routing</div></div>
+        <div class="tech-card"><div class="tech-icon">🤖</div><div class="tech-name">OpenRouter AI</div><div class="tech-desc">Free vision & language models</div></div>
+        <div class="tech-card"><div class="tech-icon">🎨</div><div class="tech-name">Glassmorphism UI</div><div class="tech-desc">Modern frost-glass design</div></div>
+        <div class="tech-card"><div class="tech-icon">🎤</div><div class="tech-name">Web Speech API</div><div class="tech-desc">Voice input & text-to-speech</div></div>
+        <div class="tech-card"><div class="tech-icon">🌍</div><div class="tech-name">Multi-language</div><div class="tech-desc">12 languages supported</div></div>
+        <div class="tech-card"><div class="tech-icon">📱</div><div class="tech-name">Mobile Ready</div><div class="tech-desc">Camera capture on any device</div></div>
+      </div>
+    </div>
+    <div class="glass team-card anim-up d4">
+      <div class="sec-t">📬 Contact & Info</div>
+      <div class="sec-s">Built as an AI project for agricultural assistance</div>
+      <div class="contact-grid">
+        <div class="contact-item"><div class="ci-icon">👨‍💻</div><div><div class="ci-label">Developer</div><div class="ci-val">Karthikeyan S</div></div></div>
+        <div class="contact-item"><div class="ci-icon">📍</div><div><div class="ci-label">Location</div><div class="ci-val">Chennai, Tamil Nadu</div></div></div>
+        <div class="contact-item"><div class="ci-icon">🎓</div><div><div class="ci-label">Project Type</div><div class="ci-val">AI Final Year Project</div></div></div>
+        <div class="contact-item"><div class="ci-icon">📅</div><div><div class="ci-label">Year</div><div class="ci-val">2026</div></div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:40px;" class="anim-up d5">
+      <a href="/scan" class="btn btn-primary" style="font-size:1rem;padding:14px 36px;">🚀 Start Using LeafAI</a>
+    </div>
+  </div>
+</div>
+<script>
+function toggleNav(){ document.getElementById('nav-links').classList.toggle('open'); }
+const obs=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting)el.target.style.animationPlayState='running';});},{threshold:0.1});
+document.querySelectorAll('.anim-up').forEach(el=>{el.style.animationPlayState='paused';obs.observe(el);});
+</script>
+</body>
+</html>

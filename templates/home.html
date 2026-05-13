@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LeafAI Pro — Home</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"/>
+<style>
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 24px 60px;text-align:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:20px;background:rgba(0,255,135,0.1);border:1px solid rgba(0,255,135,0.25);font-size:.78rem;font-weight:600;color:var(--g1);margin-bottom:28px;letter-spacing:.5px;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--g1);box-shadow:0 0 8px var(--g1);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero-title{font-family:var(--display);font-size:clamp(2.6rem,7vw,5.2rem);font-weight:700;line-height:1.08;letter-spacing:-2px;margin-bottom:20px;}
+.hero-title span{background:linear-gradient(135deg,var(--g1),#fff,var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:clamp(.95rem,2vw,1.15rem);color:var(--text2);max-width:540px;margin:0 auto 38px;line-height:1.75;}
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:56px;}
+.hero-stats{display:flex;gap:36px;justify-content:center;flex-wrap:wrap;}
+.hstat-n{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--g1);display:block;}
+.hstat-l{font-size:.72rem;color:var(--text3);letter-spacing:.5px;}
+.section{padding:80px 24px;max-width:1200px;margin:0 auto;}
+.sec-tag{font-family:var(--mono);font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--g2);margin-bottom:10px;}
+.sec-title{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;letter-spacing:-1px;margin-bottom:12px;}
+.sec-sub{color:var(--text2);font-size:.95rem;max-width:460px;line-height:1.7;margin-bottom:44px;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+.feat-card{padding:26px;border-radius:var(--r);background:var(--frost);backdrop-filter:blur(20px);border:1px solid var(--fb);transition:all .3s;position:relative;overflow:hidden;}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--g1),transparent);opacity:0;transition:opacity .3s;}
+.feat-card:hover{transform:translateY(-4px);border-color:rgba(0,255,135,0.25);box-shadow:0 20px 40px rgba(0,0,0,0.3);}
+.feat-card:hover::before{opacity:1;}
+.feat-icon{width:48px;height:48px;border-radius:13px;background:rgba(0,255,135,0.1);border:1px solid rgba(0,255,135,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;}
+.feat-title{font-family:var(--display);font-size:1rem;font-weight:600;margin-bottom:8px;}
+.feat-desc{font-size:.82rem;color:var(--text2);line-height:1.7;}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:40px;}
+.step{text-align:center;padding:20px;}
+.step-num{width:60px;height:60px;border-radius:50%;background:var(--frost);border:1px solid var(--fb);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 14px;box-shadow:0 0 20px var(--glow2);}
+.step-title{font-family:var(--display);font-size:.95rem;font-weight:600;margin-bottom:7px;}
+.step-desc{font-size:.78rem;color:var(--text2);line-height:1.65;}
+.cta-box{padding:56px 40px;border-radius:28px;background:linear-gradient(135deg,rgba(0,255,135,0.07),rgba(0,100,50,0.12));border:1px solid rgba(0,255,135,0.18);backdrop-filter:blur(20px);text-align:center;position:relative;overflow:hidden;}
+.cta-box::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,255,135,0.05),transparent 70%);pointer-events:none;}
+</style>
+</head>
+<body>
+<div class="bg-canvas"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+<div class="bg-grid"></div>
+
+{% set active = 'home' %}
+{% include '_nav.html' %}
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div style="max-width:760px;">
+      <div class="hero-badge anim-up d1"><div class="badge-dot"></div>AI-Powered Plant Intelligence</div>
+      <h1 class="hero-title anim-up d2">Detect Plant Diseases<br/><span>Instantly with AI</span></h1>
+      <p class="hero-sub anim-up d3">Upload a photo and get instant disease diagnosis, risk assessment, and treatment recommendations — completely free.</p>
+      <div class="hero-ctas anim-up d4">
+        <a href="/scan" class="btn btn-primary" style="font-size:.95rem;padding:14px 30px;">🔬 Scan Your Plant</a>
+        <a href="/chat" class="btn btn-glass" style="font-size:.95rem;padding:14px 30px;">💬 Ask AI</a>
+      </div>
+      <div class="hero-stats anim-up d5">
+        <div><span class="hstat-n">50+</span><span class="hstat-l">DISEASES</span></div>
+        <div><span class="hstat-n">12</span><span class="hstat-l">LANGUAGES</span></div>
+        <div><span class="hstat-n">95%</span><span class="hstat-l">ACCURACY</span></div>
+        <div><span class="hstat-n">FREE</span><span class="hstat-l">FOREVER</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section anim-up">
+    <div class="sec-tag">Features</div>
+    <h2 class="sec-title">Everything You Need</h2>
+    <p class="sec-sub">Professional-grade plant disease detection built for farmers and gardeners.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">🔬</div><div class="feat-title">Instant Detection</div><div class="feat-desc">Upload any plant photo and get disease analysis with confidence score in seconds.</div></div>
+      <div class="feat-card"><div class="feat-icon">🌍</div><div class="feat-title">12 Languages</div><div class="feat-desc">Tamil, Hindi, Telugu, Kannada, Malayalam, English and 7 more languages supported.</div></div>
+      <div class="feat-card"><div class="feat-icon">🎤</div><div class="feat-title">Voice Assistant</div><div class="feat-desc">Speak your questions and hear answers — perfect for field use.</div></div>
+      <div class="feat-card"><div class="feat-icon">⚗️</div><div class="feat-title">Dosage Calculator</div><div class="feat-desc">Precise treatment dosages based on your garden area and disease type.</div></div>
+      <div class="feat-card"><div class="feat-icon">🗺️</div><div class="feat-title">Disease Heatmap</div><div class="feat-desc">Regional outbreak map showing disease hotspots across Tamil Nadu.</div></div>
+      <div class="feat-card"><div class="feat-icon">📋</div><div class="feat-title">Scan History</div><div class="feat-desc">Every scan saved automatically. Review and track plant health over time.</div></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section anim-up" style="text-align:center;">
+    <div class="sec-tag">How It Works</div>
+    <h2 class="sec-title">3 Simple Steps</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">📸</div><div class="step-title">Upload Photo</div><div class="step-desc">Take or upload a clear photo of the affected plant leaf or stem.</div></div>
+      <div class="step"><div class="step-num">🤖</div><div class="step-title">AI Analyzes</div><div class="step-desc">Our AI examines the image and identifies disease patterns instantly.</div></div>
+      <div class="step"><div class="step-num">📋</div><div class="step-title">Get Report</div><div class="step-desc">Receive a full report with disease name, risk level and treatment plan.</div></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section anim-up" style="max-width:680px;">
+    <div class="cta-box">
+      <h2 class="sec-title" style="margin-bottom:12px;">Ready to Save Your Crops?</h2>
+      <p style="color:var(--text2);margin-bottom:28px;line-height:1.7;">Start scanning your plants for free. No signup required.</p>
+      <a href="/scan" class="btn btn-primary" style="font-size:.95rem;padding:14px 32px;">🚀 Start Scanning Free</a>
+    </div>
+  </section>
+
+  <footer style="text-align:center;padding:28px;color:var(--text4);font-size:.73rem;border-top:1px solid var(--fb2);">
+    © 2026 LeafAI Pro · Built with 🌿 for farmers everywhere
+  </footer>
+</div>
+
+<div id="toast"><div class="toast-inner" id="toast-inner"></div></div>
+<script>
+let toastT;
+function toast(msg,type=''){const t=document.getElementById('toast'),ti=document.getElementById('toast-inner');ti.className='toast-inner'+(type?' '+type:'');ti.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500);}
+const obs=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting)el.target.style.animationPlayState='running';});},{threshold:.1});
+document.querySelectorAll('.anim-up').forEach(el=>{el.style.animationPlayState='paused';obs.observe(el);});
+</script>
+</body>
+</html>
