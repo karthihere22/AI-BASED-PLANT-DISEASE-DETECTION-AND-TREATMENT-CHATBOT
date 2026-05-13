@@ -19,7 +19,7 @@ app.secret_key = "leafai-secret-key-change-this-2026"
 app.permanent_session_lifetime = timedelta(days=7)
 
 # ── YOUR OPENROUTER API KEY ──
-OPENROUTER_API_KEY = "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"
+OPENROUTER_API_KEY = "YOUR_API_KEY"
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 HDR = {
